@@ -1,0 +1,86 @@
+#include "list.h"
+
+
+#include <stdlib.h>
+
+lsp_list_t* lsp_list_new() {
+    lsp_list_t* new_list = (lsp_list_t*) malloc(sizeof(lsp_list_t));
+    new_list->value = 0;
+    new_list->next = NULL;
+    return new_list;
+}
+
+// Allocate a new single-element list and return it.
+lsp_list_t* lsp_list_single(char el) {
+    lsp_list_t* l = lsp_list_new();
+    l->value = el;
+    return l;
+}
+
+void lsp_list_clone_inner(lsp_list_t* from, lsp_list_t* to) {
+    to->value = from->value;
+    if (from->next) {
+        lsp_list_t* new_node = lsp_list_new();
+        to->next = new_node;
+        lsp_list_clone_inner(from->next, new_node);
+    }
+}
+
+// Clone an existing list.
+lsp_list_t* lsp_list_clone(lsp_list_t* l) {
+    lsp_list_t* new = lsp_list_new();
+    lsp_list_clone_inner(l, new);
+    return new;
+}
+
+// Destroy a list, freeing the memory of all its nodes.
+void lsp_list_destroy(lsp_list_t* l) {
+    if (!l) return;
+    lsp_list_t* next = l->next;
+    free(l);
+    lsp_list_destroy(next);
+}
+
+// Return the last element of the list.
+lsp_list_t* lsp_list_end(lsp_list_t* l) {
+    if (!l->next) return l;
+    return lsp_list_end(l->next);
+}
+
+void* lsp_list_foreach(void* (cb)(lsp_list_t*, void*));
+    // todo: implement foreach
+
+size_t lsp_list_length(lsp_list_t* l);
+
+// Insert an element at the front of the list.
+lsp_list_t* lsp_list_push(lsp_list_t* l, char el) {
+    // handle empty list
+    if (!l->value) {
+        l->value = el;
+        return l;
+    }
+
+    // copy the previous head into a new element and replace the original to keep the head address constant
+    lsp_list_t* new = lsp_list_single(l->value);
+    new->next = l->next;
+    l->value = el;
+    l->next = new;
+    return l;
+}
+
+// Insert an element at the back of the list.
+lsp_list_t* lsp_push_back(lsp_list_t* l, char el);
+
+// Pop the element from the front of the list, put its value into out, destroy it and return the new head of the list.
+// out is allowed to be NULL, in which case the element is silently discarded.
+lsp_list_t* lsp_list_pop(lsp_list_t* l, char* out);
+
+// Pop the element from the back of the list into out and return the new head of the list. out is allowed to be NULL, in which case the element is silently discarded.
+lsp_list_t* lsp_list_pop_back(lsp_list_t* l, char* out);
+
+void lsp_list_print(lsp_list_t* l) {
+    if (l && l->value) {
+        putchar(l->value);
+        lsp_list_print(l->next);
+    }
+}
