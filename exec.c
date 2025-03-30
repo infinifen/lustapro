@@ -1,6 +1,7 @@
 #include "exec.h"
 #include "list.h"
 #include "stack.h"
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -21,6 +22,19 @@ void lsp_execute(lsp_executor_t *self) {
 void lsp_execstack_clone_nth(lsp_execstack_t* self, size_t nth) {
     lsp_list_t* top_list = lsp_execstack_get(self, nth);
     lsp_execstack_push(self, lsp_list_clone(top_list));
+}
+
+void lsp_executor_do_dupnth(lsp_executor_t* self) {
+    lsp_list_t* nth = lsp_execstack_pop(&self->stack);
+    long long int nth_num;
+    lsp_list_numberize(nth, &nth_num);
+    lsp_list_destroy(nth);
+    lsp_execstack_clone_nth(&self->stack, nth_num);
+}
+
+void lsp_executor_do_pushstdin(lsp_executor_t* self) {
+    lsp_list_t* top = lsp_execstack_get(&self->stack, 0);
+    lsp_list_push(top, getchar());
 }
 
 bool lsp_execute_cycle(lsp_executor_t *self) {
@@ -47,18 +61,16 @@ bool lsp_execute_cycle(lsp_executor_t *self) {
             lsp_execstack_exch(&self->stack);
             break;
 
-        case ':':;
+        case ':':
             lsp_execstack_clone_nth(&self->stack, 0);
             break;
 
-        case '@':;
-            lsp_list_t* nth = lsp_execstack_pop(&self->stack);
-            long long int nth_num;
-            lsp_list_numberize(nth, &nth_num);
-            lsp_list_destroy(nth);
-            lsp_execstack_clone_nth(&self->stack, nth_num);
+        case '@':
+            lsp_executor_do_dupnth(self);
             break;
 
+        case '.':
+            lsp_executor_do_pushstdin(self);
 
         case '&':
             lsp_execstack_print(&self->stack);
