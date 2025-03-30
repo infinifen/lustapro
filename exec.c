@@ -1,6 +1,7 @@
 #include "exec.h"
 #include "list.h"
 #include "stack.h"
+#include <stdlib.h>
 #include <string.h>
 
 lsp_executor_t lsp_make_executor(char *program) {
@@ -23,8 +24,14 @@ bool lsp_execute_cycle(lsp_executor_t *self) {
     printf("executing opcode %c\n", opcode);
 
     switch (opcode) {
+        case '\0':
+            return false;
         case '\'':
             lsp_execstack_push(&self->stack, lsp_list_new());
+            break;
+
+        case ',':
+            lsp_list_destroy(lsp_execstack_pop(&self->stack));
             break;
 
         case '&':
