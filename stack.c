@@ -73,3 +73,11 @@ void lsp_execstack_print_inner(node_t* node, size_t currentDepth) {
 void lsp_execstack_print(lsp_execstack_t* self) {
     lsp_execstack_print_inner(self->top, 0);
 }
+
+void lsp_execstack_destroy(lsp_execstack_t* self) {
+    if (self->top) {
+        lsp_list_t* list = lsp_execstack_pop(self);
+        lsp_list_destroy(list);
+        lsp_execstack_destroy(self);
+    }
+}

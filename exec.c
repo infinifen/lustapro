@@ -14,7 +14,8 @@ lsp_executor_t lsp_make_executor(char *program) {
 }
 
 void lsp_execute(lsp_executor_t *self) {
-
+    while(lsp_execute_cycle(self)) {}
+    lsp_execstack_destroy(&self->stack);
 }
 
 void lsp_execstack_clone_nth(lsp_execstack_t* self, size_t nth) {

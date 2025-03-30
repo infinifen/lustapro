@@ -21,4 +21,6 @@ lsp_list_t* lsp_execstack_get(lsp_execstack_t* self, size_t idx);
 void lsp_execstack_exch(lsp_execstack_t* self);
 
 void lsp_execstack_print(lsp_execstack_t* self);
+
+void lsp_execstack_destroy(lsp_execstack_t* self);
 #endif // LUSTAPRO_STACK_H
