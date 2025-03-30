@@ -64,12 +64,12 @@ void lsp_execstack_exch(lsp_execstack_t *self) {
 
 void lsp_execstack_print_inner(node_t* node, size_t currentDepth) {
     if (!node) return;
+    lsp_execstack_print_inner(node->next, currentDepth + 1);
     printf("%zu: ", currentDepth);
     lsp_list_print(node->value);
     putchar('\n');
-    lsp_execstack_print_inner(node->next, currentDepth - 1);
 }
 
 void lsp_execstack_print(lsp_execstack_t* self) {
-    lsp_execstack_print_inner(self->top, self->height - 1);
+    lsp_execstack_print_inner(self->top, 0);
 }
