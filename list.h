@@ -1,6 +1,7 @@
 #ifndef LUSTAPRO_LIST_H
 #define LUSTAPRO_LIST_H
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdio.h>
 
@@ -67,4 +68,14 @@ lsp_list_t* lsp_list_pop_back(lsp_list_t* l, char* out);
 // ====
 
 void lsp_list_print(lsp_list_t* l);
+
+// ===============
+// number handling
+// ===============
+
+// Convert a list to an integer and write into out.
+// Returns whether the conversion succeded.
+// If the conversion fails, the value of *out is undefined.
+// Possible failure scenarios are a non-numeric list or integer overflow.
+bool lsp_list_numberize(lsp_list_t *l, long long int *out);
 #endif // LUSTAPRO_LIST_H

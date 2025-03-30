@@ -1,6 +1,8 @@
 #include "list.h"
 
 
+#include <ctype.h>
+#include <limits.h>
 #include <stdlib.h>
 
 lsp_list_t* lsp_list_new() {
@@ -83,4 +85,31 @@ void lsp_list_print(lsp_list_t* l) {
         putchar(l->value);
         lsp_list_print(l->next);
     }
+}
+
+bool lsp_list_numberize_inner(lsp_list_t* l, long long int *out, long long int mult) {
+    if (!l) return true;
+
+    if (l->value == '-') {
+        *out *= -1;
+        return true;
+    }
+
+    if (!isdigit(l->value)) {
+        return false;
+    }
+
+    int digit = l->value - '0';
+    long long int headroom = LLONG_MAX - digit * mult;
+    if (headroom < 0) {
+        return false;
+    }
+
+    *out += digit * mult;
+    return lsp_list_numberize_inner(l->next, out, mult*10);
+}
+
+bool lsp_list_numberize(lsp_list_t *l, long long int *out) {
+    *out = 0;
+    return lsp_list_numberize_inner(l, out, 1);
 }

@@ -17,6 +17,11 @@ void lsp_execute(lsp_executor_t *self) {
 
 }
 
+void lsp_execstack_clone_nth(lsp_execstack_t* self, size_t nth) {
+    lsp_list_t* top_list = lsp_execstack_get(self, nth);
+    lsp_execstack_push(self, lsp_list_clone(top_list));
+}
+
 bool lsp_execute_cycle(lsp_executor_t *self) {
     if (self->instruction_pointer > self->program_size) return false;
 
@@ -33,6 +38,23 @@ bool lsp_execute_cycle(lsp_executor_t *self) {
         case ',':
             lsp_list_destroy(lsp_execstack_pop(&self->stack));
             break;
+
+        case ';':
+            lsp_execstack_exch(&self->stack);
+            break;
+
+        case ':':;
+            lsp_execstack_clone_nth(&self->stack, 0);
+            break;
+
+        case '@':;
+            lsp_list_t* nth = lsp_execstack_pop(&self->stack);
+            long long int nth_num;
+            lsp_list_numberize(nth, &nth_num);
+            lsp_list_destroy(nth);
+            lsp_execstack_clone_nth(&self->stack, nth_num);
+            break;
+
 
         case '&':
             lsp_execstack_print(&self->stack);

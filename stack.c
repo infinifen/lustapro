@@ -50,6 +50,17 @@ lsp_list_t* lsp_execstack_get(lsp_execstack_t* self, size_t idx) {
     return targetNode->value;
 }
 
+void lsp_execstack_exch(lsp_execstack_t *self) {
+    if (!self->top->next) return;
+    node_t* old_next = self->top->next;
+    // set the top node to point to the 3rd node on the stack
+    self->top->next = self->top->next->next;
+    // set the new top node to point to the old top node
+    old_next->next = self->top;
+    // set the new top node
+    self->top = old_next;
+}
+
 void lsp_execstack_print_inner(node_t* node, size_t currentDepth) {
     if (!node) return;
     printf("%zu: ", currentDepth);
