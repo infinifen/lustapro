@@ -33,6 +33,7 @@ lsp_list_t* lsp_execstack_pop(lsp_execstack_t *self) {
         lsp_list_t* old_value = self->top->value;
         self->top = self->top->next;
         free(old_top);
+        self->height--;
         return old_value;
     }
 

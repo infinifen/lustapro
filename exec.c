@@ -26,10 +26,13 @@ bool lsp_execute_cycle(lsp_executor_t *self) {
     if (self->instruction_pointer > self->program_size) return false;
 
     char opcode = self->program[self->instruction_pointer];
+    #ifdef NO_STOS
     printf("executing opcode %c\n", opcode);
+    #endif
 
     switch (opcode) {
         case '\0':
+        case '\n':
             return false;
         case '\'':
             lsp_execstack_push(&self->stack, lsp_list_new());
