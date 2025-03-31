@@ -57,7 +57,7 @@ void lsp_executor_do_negate(lsp_executor_t* self) {
         }
     } else {
         // 0 or 1 length list
-        secondlast->value = secondlast->value == '-' ?
+        top->value = top->value == '-' ?
             0 : '-';
     }
 }
