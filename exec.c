@@ -37,6 +37,12 @@ void lsp_executor_do_pushstdin(lsp_executor_t* self) {
     lsp_list_push(top, getchar());
 }
 
+void lsp_executor_do_writechar(lsp_executor_t* self) {
+    lsp_list_t* top = lsp_execstack_pop(&self->stack);
+    putchar(top->value);
+    lsp_list_destroy(top);
+}
+
 bool lsp_execute_cycle(lsp_executor_t *self) {
     if (self->instruction_pointer > self->program_size) return false;
 
@@ -71,6 +77,11 @@ bool lsp_execute_cycle(lsp_executor_t *self) {
 
         case '.':
             lsp_executor_do_pushstdin(self);
+            break;
+
+        case '>':
+            lsp_executor_do_writechar(self);
+            break;
 
         case '&':
             lsp_execstack_print(&self->stack);
