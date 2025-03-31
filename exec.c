@@ -77,6 +77,22 @@ void lsp_executor_do_abs(lsp_executor_t* self) {
     }
 }
 
+void lsp_executor_do_chr(lsp_executor_t* self) {
+    lsp_list_t* top = lsp_execstack_pop(&self->stack);
+    long long int numeric_value;
+    lsp_list_numberize(top, &numeric_value);
+    lsp_list_t* char_list = lsp_list_single((char)numeric_value);
+    lsp_execstack_push(&self->stack, char_list);
+    lsp_list_destroy(top);
+}
+
+void lsp_executor_do_ord(lsp_executor_t* self) {
+    lsp_list_t* top = lsp_execstack_pop(&self->stack);
+    char first_char = top->value;
+    lsp_list_destroy(top);
+    lsp_execstack_push(&self->stack, lsp_list_unnumberize(first_char));
+}
+
 bool lsp_execute_cycle(lsp_executor_t *self) {
     if (self->instruction_pointer > self->program_size) return false;
 
@@ -127,6 +143,14 @@ bool lsp_execute_cycle(lsp_executor_t *self) {
 
         case '&':
             lsp_execstack_print(&self->stack);
+            break;
+
+        case '[':
+            lsp_executor_do_ord(self);
+            break;
+
+        case ']':
+            lsp_executor_do_chr(self);
             break;
 
         default:

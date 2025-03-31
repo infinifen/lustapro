@@ -134,3 +134,23 @@ bool lsp_list_numberize(lsp_list_t *l, long long int *out) {
     *out = 0;
     return lsp_list_numberize_inner(l, out, 1);
 }
+
+void lsp_list_unnumberize_inner(lsp_list_t* list, long long num) {
+    if (num == 0) return;
+
+    char mod = num % 10 + '0';
+    lsp_list_unnumberize_inner(list, num/10);
+    lsp_list_push(list, mod);
+}
+
+lsp_list_t* lsp_list_unnumberize(long long int num) {
+    if (num == 0) return lsp_list_single('0');
+
+    lsp_list_t* new_node = lsp_list_new();
+    if (num < 0) {
+        lsp_list_push(new_node, '-');
+        num *= -1;
+    }
+    lsp_list_unnumberize_inner(new_node, num);
+    return new_node;
+}

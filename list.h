@@ -81,4 +81,6 @@ void lsp_list_print(lsp_list_t* l);
 // If the conversion fails, the value of *out is undefined.
 // Possible failure scenarios are a non-numeric list or integer overflow.
 bool lsp_list_numberize(lsp_list_t *l, long long int *out);
+
+lsp_list_t* lsp_list_unnumberize(long long int num);
 #endif // LUSTAPRO_LIST_H
