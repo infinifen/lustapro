@@ -15,6 +15,8 @@ int main() {
     /* lsp_list_push_back(l, '-'); */
     lsp_list_t* l = lsp_list_unnumberize(-345);
     lsp_list_print(l);
+    lsp_list_pop(l);
+    lsp_list_print(l);
     lsp_list_t* l2 = lsp_list_clone(l);
     long long int a = 0;
     lsp_list_print(l);

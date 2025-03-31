@@ -59,18 +59,21 @@ lsp_list_t* lsp_list_push(lsp_list_t* l, char el);
 // Insert an element at the back of the list.
 lsp_list_t* lsp_list_push_back(lsp_list_t* l, char el);
 
-// Pop the element from the front of the list, put its value into out, destroy it and return the new head of the list.
-// out is allowed to be NULL, in which case the element is silently discarded.
-lsp_list_t* lsp_list_pop(lsp_list_t* l, char* out);
+// Pop the element from the front of the list. Preserves the address of the list head.
+char lsp_list_pop(lsp_list_t* l);
 
 // Pop the element from the back of the list.
 char lsp_list_pop_back(lsp_list_t* l);
+
+void lsp_list_concat(lsp_list_t* left, lsp_list_t* right);
 
 // ====
 // misc
 // ====
 
 void lsp_list_print(lsp_list_t* l);
+
+bool lsp_list_is_false(lsp_list_t* l);
 
 // ===============
 // number handling

@@ -84,9 +84,21 @@ lsp_list_t* lsp_list_push_back(lsp_list_t* l, char el) {
     return l;
 }
 
-// Pop the element from the front of the list, put its value into out, destroy it and return the new head of the list.
-// out is allowed to be NULL, in which case the element is silently discarded.
-lsp_list_t* lsp_list_pop(lsp_list_t* l, char* out);
+// this is head-preserving now
+char lsp_list_pop(lsp_list_t* l) {
+    char value = l->value; // get the value that will be "popped"
+    if (l->next) {
+        // set l to be the element after l
+        lsp_list_t* old_next = l->next;
+        l->value = l->next->value;
+        l->next = l->next->next;
+        // destroy l->next since it's no longer needed
+        free(old_next);
+    } else {
+        l->value = 0;
+    }
+    return value;
+}
 
 
 char lsp_list_pop_back(lsp_list_t* l) {
@@ -98,6 +110,22 @@ char lsp_list_pop_back(lsp_list_t* l) {
     free(secondlast->next);
     secondlast->next = NULL;
     return r;
+}
+
+void lsp_list_concat(lsp_list_t* left, lsp_list_t* right) {
+    // right list empty
+    if (!right->value) {
+        return;
+    }
+
+    // left list empty (just set to right in that case)
+    if (!left->value) {
+        *left = *right;
+        return;
+    }
+
+    lsp_list_t* left_end = lsp_list_end(left);
+    left_end->next = right;
 }
 
 void lsp_list_print(lsp_list_t* l) {

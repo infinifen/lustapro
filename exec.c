@@ -5,6 +5,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#define CMD_CASE(char, fn) case char: \
+    fn(self); \
+    break;
+
 lsp_executor_t lsp_make_executor(char *program) {
     lsp_executor_t r;
     r.stack = lsp_execstack_create();
@@ -93,6 +97,18 @@ void lsp_executor_do_ord(lsp_executor_t* self) {
     lsp_execstack_push(&self->stack, lsp_list_unnumberize(first_char));
 }
 
+void lsp_executor_do_splitstr(lsp_executor_t* self) {
+    lsp_list_t* top = lsp_execstack_get(&self->stack, 0);
+    lsp_list_t* new_str = lsp_list_single(lsp_list_pop(top));
+    lsp_execstack_push(&self->stack, new_str);
+}
+
+void lsp_executor_do_concat(lsp_executor_t* self) {
+    lsp_list_t* right = lsp_execstack_pop(&self->stack);
+    lsp_list_t* left = lsp_execstack_get(&self->stack, 0);
+    lsp_list_concat(left, right);
+}
+
 bool lsp_execute_cycle(lsp_executor_t *self) {
     if (self->instruction_pointer > self->program_size) return false;
 
@@ -121,36 +137,25 @@ bool lsp_execute_cycle(lsp_executor_t *self) {
             lsp_execstack_clone_nth(&self->stack, 0);
             break;
 
-        case '@':
-            lsp_executor_do_dupnth(self);
-            break;
+        CMD_CASE('@', lsp_executor_do_dupnth)
+        CMD_CASE('.', lsp_executor_do_pushstdin)
 
-        case '.':
-            lsp_executor_do_pushstdin(self);
-            break;
+        CMD_CASE('>', lsp_executor_do_writechar)
 
-        case '>':
-            lsp_executor_do_writechar(self);
-            break;
+        CMD_CASE('-', lsp_executor_do_negate)
 
-        case '-':
-            lsp_executor_do_negate(self);
-            break;
+        CMD_CASE('^', lsp_executor_do_abs)
 
-        case '^':
-            lsp_executor_do_abs(self);
-            break;
+        CMD_CASE('[', lsp_executor_do_ord)
+
+        CMD_CASE(']', lsp_executor_do_chr)
+
+        CMD_CASE('$', lsp_executor_do_splitstr)
+
+        CMD_CASE('#', lsp_executor_do_concat)
 
         case '&':
             lsp_execstack_print(&self->stack);
-            break;
-
-        case '[':
-            lsp_executor_do_ord(self);
-            break;
-
-        case ']':
-            lsp_executor_do_chr(self);
             break;
 
         default:
