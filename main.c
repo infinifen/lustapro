@@ -5,15 +5,17 @@
 #include <stdlib.h>
 #define MAX_PROG_SIZE 20000
 
-
 #ifdef NO_STOS
 int main() {
     /* printf("rawr"); */
     lsp_list_t* l = lsp_list_new();
-    lsp_list_push(l, '-');
     lsp_list_push(l, '3');
     lsp_list_push(l, '4');
     lsp_list_push(l, '5');
+    lsp_list_push_back(l, '-');
+    lsp_list_print(l);
+    lsp_list_pop_back(l);
+    lsp_list_print(l);
     lsp_list_t* l2 = lsp_list_clone(l);
     long long int a = 0;
     lsp_list_print(l);

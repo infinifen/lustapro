@@ -41,6 +41,9 @@ void lsp_list_destroy(lsp_list_t* l);
 // Return the last element of the list.
 lsp_list_t* lsp_list_end(lsp_list_t* l);
 
+// Return the second to last element of the list.
+lsp_list_t* lsp_list_2tail(lsp_list_t* l);
+
 void* lsp_list_foreach(void* (cb)(lsp_list_t*, void*));
     // todo: implement foreach
 
@@ -54,14 +57,14 @@ size_t lsp_list_length(lsp_list_t* l);
 lsp_list_t* lsp_list_push(lsp_list_t* l, char el);
 
 // Insert an element at the back of the list.
-lsp_list_t* lsp_push_back(lsp_list_t* l, char el);
+lsp_list_t* lsp_list_push_back(lsp_list_t* l, char el);
 
 // Pop the element from the front of the list, put its value into out, destroy it and return the new head of the list.
 // out is allowed to be NULL, in which case the element is silently discarded.
 lsp_list_t* lsp_list_pop(lsp_list_t* l, char* out);
 
-// Pop the element from the back of the list into out and return the new head of the list. out is allowed to be NULL, in which case the element is silently discarded.
-lsp_list_t* lsp_list_pop_back(lsp_list_t* l, char* out);
+// Pop the element from the back of the list.
+char lsp_list_pop_back(lsp_list_t* l);
 
 // ====
 // misc

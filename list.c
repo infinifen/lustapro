@@ -49,6 +49,12 @@ lsp_list_t* lsp_list_end(lsp_list_t* l) {
     return lsp_list_end(l->next);
 }
 
+lsp_list_t* lsp_list_2tail(lsp_list_t* l) {
+    if (l->next == NULL) return NULL; // list is 0 or 1 length; should never happen unless a 1-list is passed to the function
+    if (l->next->next == NULL) return l; // this element is 2 away from end, return it
+    return lsp_list_2tail(l->next);
+}
+
 void* lsp_list_foreach(void* (cb)(lsp_list_t*, void*));
     // todo: implement foreach
 
@@ -71,14 +77,28 @@ lsp_list_t* lsp_list_push(lsp_list_t* l, char el) {
 }
 
 // Insert an element at the back of the list.
-lsp_list_t* lsp_push_back(lsp_list_t* l, char el);
+lsp_list_t* lsp_list_push_back(lsp_list_t* l, char el) {
+    lsp_list_t* last = lsp_list_end(l);
+    lsp_list_t* new = lsp_list_single(el);
+    last->next = new;
+    return l;
+}
 
 // Pop the element from the front of the list, put its value into out, destroy it and return the new head of the list.
 // out is allowed to be NULL, in which case the element is silently discarded.
 lsp_list_t* lsp_list_pop(lsp_list_t* l, char* out);
 
-// Pop the element from the back of the list into out and return the new head of the list. out is allowed to be NULL, in which case the element is silently discarded.
-lsp_list_t* lsp_list_pop_back(lsp_list_t* l, char* out);
+
+char lsp_list_pop_back(lsp_list_t* l) {
+    if (!l->next) { // 0 or 1 element list
+        return l->value; // returns \0 for 0-el list
+    }
+    lsp_list_t* secondlast = lsp_list_2tail(l);
+    char r = secondlast->next->value;
+    free(secondlast->next);
+    secondlast->next = NULL;
+    return r;
+}
 
 void lsp_list_print(lsp_list_t* l) {
     if (l && l->value) {
@@ -106,6 +126,7 @@ bool lsp_list_numberize_inner(lsp_list_t* l, long long int *out, long long int m
     }
 
     *out += digit * mult;
+    // fixme: check if mult*10 would overflow
     return lsp_list_numberize_inner(l->next, out, mult*10);
 }
 

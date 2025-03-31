@@ -43,6 +43,40 @@ void lsp_executor_do_writechar(lsp_executor_t* self) {
     lsp_list_destroy(top);
 }
 
+void lsp_executor_do_negate(lsp_executor_t* self) {
+    lsp_list_t* top = lsp_execstack_get(&self->stack, 0);
+    lsp_list_t* secondlast = lsp_list_2tail(top);
+    if (secondlast) {
+        // secondlast->next is guaranteed non-null by 2tail
+        if (secondlast->next->value == '-') {
+            // technically incurs a immediately returning call to 2tail
+            // but it's fine
+            lsp_list_pop_back(secondlast);
+        } else {
+            lsp_list_push_back(secondlast, '-');
+        }
+    } else {
+        // 0 or 1 length list
+        secondlast->value = secondlast->value == '-' ?
+            0 : '-';
+    }
+}
+
+void lsp_executor_do_abs(lsp_executor_t* self) {
+    lsp_list_t* top = lsp_execstack_get(&self->stack, 0);
+    lsp_list_t* secondlast = lsp_list_2tail(top);
+    if (secondlast) {
+        if (secondlast->next->value == '-') {
+            lsp_list_pop_back(secondlast);
+        }
+    } else {
+        // 0 or 1 length
+        if (top->value == '-') {
+            top->value = 0;
+        }
+    }
+}
+
 bool lsp_execute_cycle(lsp_executor_t *self) {
     if (self->instruction_pointer > self->program_size) return false;
 
@@ -81,6 +115,14 @@ bool lsp_execute_cycle(lsp_executor_t *self) {
 
         case '>':
             lsp_executor_do_writechar(self);
+            break;
+
+        case '-':
+            lsp_executor_do_negate(self);
+            break;
+
+        case '^':
+            lsp_executor_do_abs(self);
             break;
 
         case '&':
