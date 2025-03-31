@@ -109,12 +109,67 @@ void lsp_executor_do_concat(lsp_executor_t* self) {
     lsp_list_concat(left, right);
 }
 
+void lsp_executor_do_not(lsp_executor_t* self) {
+    lsp_list_t* top = lsp_execstack_pop(&self->stack);
+    if (lsp_list_is_false(top)) {
+        lsp_execstack_push(&self->stack, lsp_list_single('1'));
+    } else {
+        lsp_execstack_push(&self->stack, lsp_list_single('0'));
+    }
+    lsp_list_destroy(top);
+}
+
+void lsp_executor_do_puship(lsp_executor_t* self) {
+    lsp_execstack_push(&self->stack, lsp_list_unnumberize(self->instruction_pointer));
+}
+
+void lsp_executor_do_conditional(lsp_executor_t* self) {
+    lsp_list_t* target = lsp_execstack_pop(&self->stack);
+    lsp_list_t* cond = lsp_execstack_pop(&self->stack);
+    if (!lsp_list_is_false(cond)) {
+        long long int num_target;
+        if (lsp_list_numberize(target, &num_target)) {
+            self->instruction_pointer = num_target - 1; // incremented back up at end of cycle
+        }
+    }
+    lsp_list_destroy(target);
+    lsp_list_destroy(cond);
+}
+
+void lsp_executor_do_lessthan(lsp_executor_t* self) {
+    lsp_list_t* right = lsp_execstack_pop(&self->stack);
+    lsp_list_t* left = lsp_execstack_pop(&self->stack);
+    char result = lsp_list_num_lessthan(left, right) ? '1' : '0';
+    lsp_execstack_push(&self->stack, lsp_list_single(result));
+    lsp_list_destroy(left);
+    lsp_list_destroy(right);
+}
+
+void lsp_executor_do_equal(lsp_executor_t* self) {
+    lsp_list_t* right = lsp_execstack_pop(&self->stack);
+    lsp_list_t* left = lsp_execstack_pop(&self->stack);
+    char result = lsp_list_num_equal(left, right) ? '1' : '0';
+    lsp_execstack_push(&self->stack, lsp_list_single(result));
+    lsp_list_destroy(left);
+    lsp_list_destroy(right);
+}
+
+void lsp_executor_do_add(lsp_executor_t* self) {
+    lsp_list_t* right = lsp_execstack_pop(&self->stack);
+    lsp_list_t* left = lsp_execstack_pop(&self->stack);
+    lsp_list_t* result = lsp_list_num_add(left, right);
+    lsp_execstack_push(&self->stack, result);
+    lsp_list_destroy(left);
+    lsp_list_destroy(right);
+}
+
 bool lsp_execute_cycle(lsp_executor_t *self) {
-    if (self->instruction_pointer > self->program_size) return false;
+    if (self->instruction_pointer > self->program_size || self->instruction_pointer < 0) return false;
 
     char opcode = self->program[self->instruction_pointer];
-    #ifdef NO_STOS
-    printf("executing opcode %c\n", opcode);
+    #ifdef DETAIL_TRACE
+    printf("====== STACKTRACE ip=%d", self->instruction_pointer);
+    lsp_execstack_print(&self->stack);
     #endif
 
     switch (opcode) {
@@ -139,23 +194,24 @@ bool lsp_execute_cycle(lsp_executor_t *self) {
 
         CMD_CASE('@', lsp_executor_do_dupnth)
         CMD_CASE('.', lsp_executor_do_pushstdin)
-
         CMD_CASE('>', lsp_executor_do_writechar)
-
         CMD_CASE('-', lsp_executor_do_negate)
-
         CMD_CASE('^', lsp_executor_do_abs)
-
         CMD_CASE('[', lsp_executor_do_ord)
-
         CMD_CASE(']', lsp_executor_do_chr)
-
         CMD_CASE('$', lsp_executor_do_splitstr)
-
         CMD_CASE('#', lsp_executor_do_concat)
+        CMD_CASE('=', lsp_executor_do_equal)
+        CMD_CASE('<', lsp_executor_do_lessthan)
+        CMD_CASE('~', lsp_executor_do_puship)
+        CMD_CASE('!', lsp_executor_do_not)
+        CMD_CASE('?', lsp_executor_do_conditional)
+        CMD_CASE('+', lsp_executor_do_add)
 
         case '&':
+            #ifndef DETAIL_TRACE
             lsp_execstack_print(&self->stack);
+            #endif
             break;
 
         default:

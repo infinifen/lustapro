@@ -86,4 +86,11 @@ bool lsp_list_is_false(lsp_list_t* l);
 bool lsp_list_numberize(lsp_list_t *l, long long int *out);
 
 lsp_list_t* lsp_list_unnumberize(long long int num);
+
+bool lsp_list_num_equal(lsp_list_t* left, lsp_list_t* right);
+
+bool lsp_list_num_lessthan(lsp_list_t* left, lsp_list_t* right);
+
+lsp_list_t* lsp_list_num_add(lsp_list_t* left, lsp_list_t* right);
+
 #endif // LUSTAPRO_LIST_H
