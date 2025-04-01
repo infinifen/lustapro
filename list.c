@@ -363,11 +363,11 @@ void lsp_list_num_reverse_minimize_inner(lsp_list_t* result, lsp_list_t* final, 
     // push the digit onto the new list
     if (result->value == 0) return;
     char popped = lsp_list_pop(result);
-    if (!(ignore0 && result && popped == '0')) {
+    if (!(ignore0 && popped == '0')) {
         lsp_list_push(final, popped);
         ignore0 = false;
     }
-    return lsp_list_num_reverse_minimize_inner(result, final, ignore0);
+    lsp_list_num_reverse_minimize_inner(result, final, ignore0);
 }
 lsp_list_t* lsp_list_num_reverse_minimize(lsp_list_t* result, int expected_sign) {
     lsp_list_t* final = lsp_list_new();

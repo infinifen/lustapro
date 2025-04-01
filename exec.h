@@ -14,8 +14,8 @@ typedef struct lustapro_executor {
 
 lsp_executor_t lsp_make_executor(char* program);
 
-void lsp_execute(lsp_executor_t* executor);
+void lsp_execute(lsp_executor_t* self);
 
-bool lsp_execute_cycle(lsp_executor_t* executor);
+bool lsp_execute_cycle(lsp_executor_t* self);
 
 #endif // LUSTAPRO_EXEC_H
