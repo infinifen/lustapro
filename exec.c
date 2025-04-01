@@ -168,7 +168,7 @@ bool lsp_execute_cycle(lsp_executor_t *self) {
 
     char opcode = self->program[self->instruction_pointer];
     #ifdef DETAIL_TRACE
-    printf("====== STACKTRACE ip=%d", self->instruction_pointer);
+    printf("\n\n====== STACKTRACE ip=%d instr=%c =======\n", self->instruction_pointer, opcode);
     lsp_execstack_print(&self->stack);
     #endif
 

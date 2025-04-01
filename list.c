@@ -131,7 +131,12 @@ void lsp_list_concat(lsp_list_t* left, lsp_list_t* right) {
 
 void lsp_list_print(lsp_list_t* l) {
     if (l && l->value) {
+        #ifndef DETAIL_TRACE
         putchar(l->value);
+        #endif
+        #ifdef DETAIL_TRACE
+        printf("[%c (%d)]", l->value, l->value);
+        #endif
         lsp_list_print(l->next);
     }
 }
@@ -228,11 +233,18 @@ bool lsp_list_num_equal_inner(lsp_list_t* left, lsp_list_t* right, bool zero, bo
 }
 
 bool lsp_list_num_equal(lsp_list_t* left, lsp_list_t* right) {
+    // apparently, an empty list and a list containing a space character are not supposed to compare equal,
+    // despite the project instructions strictly mentioning *number* equality and both are arguably zero
+    // but who am i to argue
+    if ((left->value == 0 && right->value != 0) || (right->value == 0 && left->value != 0)) {
+        return false;
+    }
+
     return lsp_list_num_equal_inner(left, right, true, false, false);
 }
 
 // todo: there has to be a cleaner way to do this...
-bool lsp_list_num_lessthan_inner(lsp_list_t* left, lsp_list_t* right, bool tiebreak, bool eq, bool left_neg, bool right_neg) {
+bool lsp_list_num_lessthan_inner(lsp_list_t* left, lsp_list_t* right, bool tiebreak, bool eq, bool zero, bool left_neg, bool right_neg) {
     int effective_digit_left, effective_digit_right;
     effective_digit_left = lsp_list_effective_digit(&left);
     effective_digit_right = lsp_list_effective_digit(&right);
@@ -243,6 +255,7 @@ bool lsp_list_num_lessthan_inner(lsp_list_t* left, lsp_list_t* right, bool tiebr
     effective_digit_left = effective_digit_left < 0 ? 0 : effective_digit_left;
     effective_digit_right = effective_digit_right < 0 ? 0 : effective_digit_right;
 
+    zero = zero && 0 == effective_digit_left && 0 == effective_digit_right;
     eq = eq && effective_digit_left == effective_digit_right;
 
     if (effective_digit_left < effective_digit_right) {
@@ -258,16 +271,16 @@ bool lsp_list_num_lessthan_inner(lsp_list_t* left, lsp_list_t* right, bool tiebr
         // go off of signs first, then:
         // if both are negative, then invert tiebreak (and make sure they're not equal)
 
-        if (right_neg && !left_neg) return false && !eq;
-        if (left_neg && !right_neg) return true && !eq;
+        if (right_neg && !left_neg) return false;
+        if (left_neg && !right_neg) return !zero;
         return (tiebreak ^ (left_neg && right_neg)) && !eq;
     }
 
-    return lsp_list_num_lessthan_inner(left, right, tiebreak, eq, left_neg, right_neg);
+    return lsp_list_num_lessthan_inner(left, right, tiebreak, eq, zero, left_neg, right_neg);
 }
 
 bool lsp_list_num_lessthan(lsp_list_t* left, lsp_list_t* right) {
-    return lsp_list_num_lessthan_inner(left, right, false, true, false, false);
+    return lsp_list_num_lessthan_inner(left, right, false, true, true, false, false);
 }
 
 int sign(int n) {
