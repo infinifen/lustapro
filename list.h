@@ -13,11 +13,6 @@ typedef struct lustapro_list {
     struct lustapro_list* next;
 } lsp_list_t;
 
-// a function signature for a lsp_list_foreach callback. the void* iterdata is null in the first call
-// and must be returned, possibly changed, so that it can be passed to the subsequent calls of the callback.
-// if the callback allocates, the caller of lsp_list_foreach is responsible for cleaning it up (iterdata is returned from the foreach call).
-#define LSP_LIST_FOREACHCB(NAME) void* NAME(lsp_list_t* node, void* iterdata)
-
 // =================
 // list construction
 // =================
@@ -43,9 +38,6 @@ lsp_list_t* lsp_list_end(lsp_list_t* l);
 
 // Return the second to last element of the list.
 lsp_list_t* lsp_list_2tail(lsp_list_t* l);
-
-void* lsp_list_foreach(void* (cb)(lsp_list_t*, void*));
-    // todo: implement foreach
 
 size_t lsp_list_length(lsp_list_t* l);
 
@@ -85,12 +77,17 @@ bool lsp_list_is_false(lsp_list_t* l);
 // Possible failure scenarios are a non-numeric list or integer overflow.
 bool lsp_list_numberize(lsp_list_t *l, long long int *out);
 
+// Convert an integer to a list.
 lsp_list_t* lsp_list_unnumberize(long long int num);
 
+// Determine if two lists are numerically* equal.
+// *an empty list will never compare equal to a non-empty list
 bool lsp_list_num_equal(lsp_list_t* left, lsp_list_t* right);
 
+// Determine if one list is numerically smaller than the other.
 bool lsp_list_num_lessthan(lsp_list_t* left, lsp_list_t* right);
 
+// Add two number-like lists and return a new list with the result of the addition.
 lsp_list_t* lsp_list_num_add(lsp_list_t* left, lsp_list_t* right);
 
 #endif // LUSTAPRO_LIST_H

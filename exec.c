@@ -215,9 +215,7 @@ bool lsp_execute_cycle(lsp_executor_t *self) {
             break;
 
         default:
-            ;
-            lsp_list_t* top = self->stack.top->value;
-            lsp_list_push(top, opcode);
+            lsp_list_push(self->stack.top->value, opcode);
             break;
     }
 
