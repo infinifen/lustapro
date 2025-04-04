@@ -164,7 +164,7 @@ void lsp_executor_do_add(lsp_executor_t* self) {
 }
 
 bool lsp_execute_cycle(lsp_executor_t *self) {
-    if (self->instruction_pointer > self->program_size || self->instruction_pointer < 0) return false;
+    if (self->instruction_pointer > self->program_size) return false;
 
     char opcode = self->program[self->instruction_pointer];
     #ifdef DETAIL_TRACE
